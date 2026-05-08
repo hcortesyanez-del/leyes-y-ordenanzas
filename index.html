@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8"/>
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0"
+/>
+
+<title>Leyes y Ordenanzas</title>
+
+<link
+rel="manifest"
+href="manifest.json"
+/>
+
+<meta
+name="theme-color"
+content="#2563eb"
+/>
+
+<link
+rel="stylesheet"
+href="styles.css"
+/>
+
+<script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<div
+id="login"
+class="container"
+>
+
+<div class="logo-area">
+
+<img
+src="icon-192.png"
+class="logo-app"
+alt="Logo"
+/>
+
+</div>
+
+<div class="one-header">
+
+<div class="one-title">
+Leyes y Ordenanzas
+</div>
+
+<div class="one-sub">
+Sistema inteligente de búsqueda legal
+</div>
+
+</div>
+
+<input
+id="email"
+type="email"
+placeholder="Correo electrónico"
+/>
+
+<input
+id="pass"
+type="password"
+placeholder="Contraseña"
+/>
+
+<button
+class="primary-btn"
+onclick="login()"
+>
+
+Ingresar
+
+</button>
+
+<br><br>
+
+<button
+class="secondary-btn"
+onclick="register()"
+>
+
+Crear Cuenta
+
+</button>
+
+</div>
+
+<!-- APP PRINCIPAL -->
+
+<div
+id="app"
+class="container hidden"
+>
+
+<div class="one-header">
+
+<div class="logo-area">
+
+<img
+src="icon-192.png"
+class="logo-app"
+alt="Logo"
+/>
+
+</div>
+
+<div class="one-title">
+Leyes y Ordenanzas
+</div>
+
+<div class="one-sub">
+Sistema inteligente de búsqueda legal
+</div>
+
+</div>
+
+<div class="search-container">
+
+<input
+id="busqueda"
+class="search-input"
+placeholder="Buscar leyes, artículos o contenido..."
+oninput="mostrarSugerencias()"
+/>
+
+<button
+class="primary-btn"
+onclick="buscar()"
+>
+
+🔍 Buscar
+
+</button>
+
+</div>
+
+<div id="sugerencias"></div>
+
+<div id="resultados"></div>
+
+<div class="menu-grid">
+
+<button
+class="secondary-btn"
+onclick="abrirVista('vistaLeyes')"
+>
+
+📚 Leyes
+
+</button>
+
+<button
+id="btnAdmin"
+class="secondary-btn hidden"
+onclick="abrirAdmin()"
+>
+
+⚙️ Admin
+
+</button>
+
+<button
+id="btnUsuarios"
+class="secondary-btn hidden"
+onclick="abrirVista('vistaUsuarios')"
+>
+
+👤 Usuarios
+
+</button>
+
+<button
+id="btnDashboard"
+class="secondary-btn hidden"
+onclick="abrirVista('vistaDashboard')"
+>
+
+📊 Dashboard
+
+</button>
+
+</div>
+
+</div>
+
+<!-- LISTADO LEYES -->
+
+<div
+id="vistaLeyes"
+class="container hidden"
+>
+
+<button
+class="secondary-btn"
+onclick="volverInicio()"
+>
+
+⬅ Volver
+
+</button>
+
+<br><br>
+
+<h2>📚 Todas las leyes</h2>
+
+<select
+id="ordenLeyes"
+onchange="cargarListadoLeyes()"
+>
+
+<option value="ley">
+Ordenar por número de ley
+</option>
+
+<option value="nombreLey">
+Ordenar por nombre
+</option>
+
+<option value="articulo">
+Ordenar por artículo
+</option>
+
+</select>
+
+<div id="listaLeyes"></div>
+
+</div>
+
+<!-- ADMIN -->
+
+<div
+id="vistaAdmin"
+class="container hidden"
+>
+
+<button
+class="secondary-btn"
+onclick="volverInicio()"
+>
+
+⬅ Volver
+
+</button>
+
+<br><br>
+
+<h2>⚙️ Panel Administrador</h2>
+
+<input
+id="nombreLey"
+placeholder="Nombre de la ley"
+/>
+
+<input
+id="numeroLey"
+placeholder="Número de ley"
+oninput="autocompletarNombreLey()"
+/>
+
+<input
+id="articulo"
+placeholder="Artículo"
+/>
+
+<input
+id="inciso"
+placeholder="Inciso opcional"
+/>
+
+<textarea
+id="contenido"
+placeholder="Contenido"
+></textarea>
+
+<button
+class="primary-btn"
+onclick="guardarLey()"
+>
+
+💾 Guardar Ley
+
+</button>
+
+<hr>
+
+<h3>📥 Importar Excel</h3>
+
+<input
+type="file"
+id="excelFile"
+accept=".xlsx,.xls"
+/>
+
+<button
+class="primary-btn"
+onclick="importarExcel()"
+>
+
+📥 Importar Excel
+
+</button>
+
+<hr>
+
+<h3>📤 Exportar Excel</h3>
+
+<button
+class="primary-btn"
+onclick="exportarExcel()"
+>
+
+📤 Exportar Excel
+
+</button>
+
+<hr>
+
+<h3>📚 Gestión de leyes</h3>
+
+<div id="listaAdminLeyes"></div>
+
+</div>
+
+<!-- USUARIOS -->
+
+<div
+id="vistaUsuarios"
+class="container hidden"
+>
+
+<button
+class="secondary-btn"
+onclick="volverInicio()"
+>
+
+⬅ Volver
+
+</button>
+
+<br><br>
+
+<h2>👤 Gestión Usuarios</h2>
+
+<div id="listaUsuarios"></div>
+
+</div>
+
+<!-- DASHBOARD -->
+
+<div
+id="vistaDashboard"
+class="container hidden"
+>
+
+<button
+class="secondary-btn"
+onclick="volverInicio()"
+>
+
+⬅ Volver
+
+</button>
+
+<br><br>
+
+<h2>📊 Dashboard</h2>
+
+<div class="stats-grid">
+
+<div class="card">
+
+<div
+class="card-title"
+id="totalLeyes"
+>
+
+0
+
+</div>
+
+<div class="card-info">
+
+Leyes registradas
+
+</div>
+
+</div>
+
+<div class="card">
+
+<div
+class="card-title"
+id="totalUsuarios"
+>
+
+0
+
+</div>
+
+<div class="card-info">
+
+Usuarios registrados
+
+</div>
+
+</div>
+
+<div class="card">
+
+<div
+class="card-title"
+id="totalBusquedas"
+>
+
+0
+
+</div>
+
+<div class="card-info">
+
+Búsquedas realizadas
+
+</div>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<div class="card-title">
+
+Palabras más buscadas
+
+</div>
+
+<canvas id="graficoBusquedas"></canvas>
+
+</div>
+
+<div class="card">
+
+<div class="card-title">
+
+Resultados encontrados
+
+</div>
+
+<canvas id="graficoResultados"></canvas>
+
+</div>
+
+</div>
+
+<!-- DOCUMENTO -->
+
+<div
+id="vistaDocumento"
+class="documento hidden"
+>
+
+<button
+class="secondary-btn"
+onclick="volverInicio()"
+>
+
+⬅ Volver
+
+</button>
+
+<br><br>
+
+<div id="docContenido"></div>
+
+</div>
+
+<!-- BARRA INFERIOR -->
+
+<div
+id="bottomNav"
+class="bottom-nav hidden"
+>
+
+<button
+class="nav-btn"
+onclick="volverInicio()"
+>
+
+<div class="nav-icon">
+🏠
+</div>
+
+Inicio
+
+</button>
+
+<button
+class="nav-btn"
+onclick="abrirVista('vistaLeyes')"
+>
+
+<div class="nav-icon">
+📚
+</div>
+
+Leyes
+
+</button>
+
+<button
+id="navAdmin"
+class="nav-btn hidden"
+onclick="abrirAdmin()"
+>
+
+<div class="nav-icon">
+⚙️
+</div>
+
+Admin
+
+</button>
+
+<button
+class="nav-btn"
+onclick="logout()"
+>
+
+<div class="nav-icon">
+🚪
+</div>
+
+Salir
+
+</button>
+
+</div>
+
+<!-- BOTÓN FLOTANTE ADMIN -->
+
+<div
+id="fabAdmin"
+class="fab hidden"
+onclick="abrirAdmin()"
+>
+
++
+
+</div>
+
+<script src="firebase.js"></script>
+<script src="app.js"></script>
+<script src="admin.js"></script>
+
+</body>
+</html>
